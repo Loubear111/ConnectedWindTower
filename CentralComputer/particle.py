@@ -195,7 +195,7 @@ class Particle(object):
     def get_variable(self, device_serial, variable_name):
         url = self.get_api_prefix() + 'devices/%s/%s' % (device_serial, variable_name)
         session = self.get_session()
-        response = session.get(url)
+        response = session.get(url, timeout=1)
         if response.ok and response.status_code == 200:
             return response.json()
         return None
@@ -244,7 +244,11 @@ class Local(object):
             process = subprocess.Popen(commands, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
         except:
             raise Exception("Issue with executing command")
-        (output, errors) = process.communicate()
+        try:
+            (output, errors) = process.communicate(timeout=1)
+        except TimeoutExpired:
+            process.kill()
+            (output, errors) = process.communicate
         return output
 
     def get_connected_ports(self):
