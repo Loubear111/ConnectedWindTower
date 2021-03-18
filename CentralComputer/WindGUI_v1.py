@@ -1,0 +1,151 @@
+import particle
+import json
+import tkinter as tk
+import numpy as np
+
+
+online_status = []
+photon_names = []
+dlastseen = []
+dserial = []
+name_labels = []
+current_angles = []
+gen_powers = []
+set_btns = []
+p = None
+device_list = None
+
+# Try to login to the particle cloud service
+try:
+	p = particle.Particle("elias252@umn.edu", "ParticlePass1")
+	device_list = p.get_device_list()
+except TypeError as e:
+	print(e)
+	print("**Error logging in, check your credentials**")
+	exit()
+
+
+#set all initial angles to zero
+angle = np.zeros(len(device_list))
+
+for device in device_list:
+	if device['online']:
+		online_status.append('online')
+
+	else:
+		online_status.append('offline')
+	dlastseen.append(device['last_heard'])
+	dserial.append(device['id'])
+	photon_names.append(device['name'])
+
+
+# Create GUI Window
+window = tk.Tk()
+window.columnconfigure(0, minsize=400)
+window.rowconfigure([0,len(device_list)], minsize=3)
+
+#title
+top_frame = tk.Frame(master=window)
+top_frame.grid(row=0, column=0, sticky='ns')
+top_label = tk.Label(master=top_frame, text="Wind Farm Controller", font='Helvetica 18 bold')
+top_label.pack(side=tk.LEFT, fill=tk.Y, padx=15, ipadx=15, pady=15)
+jump_start_btn = tk.Button(master=top_frame, text="Jump Start System", height=2)
+jump_start_btn.pack(side=tk.LEFT, pady=10)
+
+
+#each photon has its own frame in tk
+photon_frames = []
+
+def draw_initial_grid():
+	for i in range(len(device_list)):
+		frame = tk.Frame(master=window, highlightbackground="black", highlightthickness=1, borderwidth=5, height=20)
+		frame.grid(row=i+1, column=0, sticky='ns')
+
+		#name and online
+		if online_status[i] == 'online':
+			color = 'green'
+		else:
+			color = 'red'
+		name_label = tk.Label(master=frame, text=(photon_names[i] + '\n' + online_status[i]), background=color) 
+		name_label.pack(side = tk.LEFT, fill=tk.Y, padx=3)
+		name_labels.append(name_label)
+
+		#current angle
+		current_angle = tk.Label(master=frame, text=("current angle\n0"))
+		current_angle.pack(side = tk.LEFT, fill=tk.Y, padx=3)
+		current_angles.append(current_angle)
+
+		#generated power
+		gen_power = tk.Label(master=frame, text=("Power Generating\n0"))
+		gen_power.pack(side = tk.LEFT, fill=tk.Y, padx=3)
+		gen_powers.append(gen_power)
+
+		#angle entry
+		label = tk.Label(master=frame, text="Angle")
+		angle_entry = tk.Entry(master=frame, width=10)
+		angle_entry.insert(0, "0")
+		label.pack()
+		angle_entry.pack(side=tk.LEFT)
+
+		set_btn = tk.Button(master=frame, text="set", width=3, height=1, relief=tk.GROOVE)
+		set_btn.pack(side=tk.LEFT, padx=3, ipadx=3)
+		set_btns.append(set_btn)
+
+def UpdateAnalogValue():
+	for i in range(len(device_list)): 
+		try:
+			print(i)
+			print("device status: " + online_status[i])
+			if(online_status[i] == "online"):
+				analogValue = (p.get_variable(dserial[i], "analogAvgValue"))['result']
+				name_labels[i].configure(background="green")
+			else:
+				name_labels[i].configure(background="red")
+				analogValue = 0
+		except Exception as e:
+			print("exception in UpdateAnalogValue")
+			#print(e)
+			#print("device must be offline...? setting analogValue to 0")
+			analogValue = 0
+
+		gen_powers[i].configure(text="Power Generating\n" + str(analogValue))
+
+		print("analogValue: " + str(analogValue))
+
+	# Setup a 1 second alarm callback to update the analog value
+	# that's reading the motor voltage in on the Photon
+	gen_powers[i].after(1000, UpdateAnalogValue)
+
+def UpdateDeviceStatus():
+	print("Updating device status value...")
+	global online_status
+	for i in range(len(device_list)):
+		isOnline = device_list[i]['online']
+		dlastseen = device_list[i]['last_heard']
+		dname = device_list[i]['name']
+		deviceID = device_list[i]['id']
+
+		if isOnline:
+			online_status[i] = "online"
+		else:
+			online_status[i] = "offline"
+
+		name_labels[i].configure(text=(photon_names[i] + '\n' + online_status[i]))
+		#labelLastSeen.configure(text="Last seen: " + dlastseen)
+
+		# Setup a 5 second alarm callback to update whether the
+		# device is online or not
+	name_labels[i].after(5000, UpdateDeviceStatus)
+
+#def update():
+
+
+draw_initial_grid()
+UpdateDeviceStatus()
+UpdateAnalogValue()
+
+window.mainloop()
+
+
+
+#toggleLEDButton = tk.Button(window, text="Toggle LED", command = lambda: ToggleLED(p, dserial))
