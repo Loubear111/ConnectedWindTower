@@ -10,7 +10,9 @@ dlastseen = []
 dserial = []
 name_labels = []
 current_angles = []
+current_angle_display = []
 gen_powers = []
+angle_entries = []
 set_btns = []
 p = None
 device_list = None
@@ -26,7 +28,7 @@ except TypeError as e:
 
 
 #set all initial angles to zero
-angle = np.zeros(len(device_list))
+current_angles = np.zeros(len(device_list))
 
 for device in device_list:
 	if device['online']:
@@ -73,7 +75,7 @@ def draw_initial_grid():
 		#current angle
 		current_angle = tk.Label(master=frame, text=("current angle\n0"))
 		current_angle.pack(side = tk.LEFT, fill=tk.Y, padx=3)
-		current_angles.append(current_angle)
+		current_angle_display.append(current_angle)
 
 		#generated power
 		gen_power = tk.Label(master=frame, text=("Power Generating\n0"))
@@ -82,20 +84,47 @@ def draw_initial_grid():
 
 		#angle entry
 		label = tk.Label(master=frame, text="Angle")
-		angle_entry = tk.Entry(master=frame, width=10)
+		angle_var = tk.StringVar()
+		angle_entry = tk.Entry(master=frame, textvariable = angle_var, width=10)
 		angle_entry.insert(0, "0")
+		angle_entries.append(angle_var)
 		label.pack()
 		angle_entry.pack(side=tk.LEFT)
 
-		set_btn = tk.Button(master=frame, text="set", width=3, height=1, relief=tk.GROOVE)
+		set_btn = tk.Button(master=frame, text="set", width=3, height=1, relief=tk.GROOVE, command= lambda: setAngle(i))
 		set_btn.pack(side=tk.LEFT, padx=3, ipadx=3)
 		set_btns.append(set_btn)
+
+def setAngle(i):
+	new_angle = angle_entries[i].get()
+	#check that a number was entered
+	if new_angle.isdecimal():
+		new_angle = int(new_angle)
+		curr_angle = current_angles[i]
+		neg_new_angle = new_angle - 360
+		pos_magnitude = abs(new_angle - curr_angle)
+		neg_magnitude = abs(neg_new_angle - curr_angle)
+		# print statements below are for debugging
+		print("positive magnitude is: ", pos_magnitude)
+		print("negative magnitude is: ", neg_magnitude)
+
+		#Put function here to change direction in stepper motor
+		#ADD NEW FUNCTION (FOR LOUIS)
+
+	#update current angle in display and global variable
+	current_angle_display[i].configure(text="current angle\n" + str(new_angle))
+	current_angles[i] = new_angle
+
+	#set entry to 0
+	angle_entries[i].set("0")
+
+
 
 def UpdateAnalogValue():
 	for i in range(len(device_list)): 
 		try:
-			print(i)
-			print("device status: " + online_status[i])
+			#print(i)
+			#print("device status: " + online_status[i])
 			if(online_status[i] == "online"):
 				analogValue = (p.get_variable(dserial[i], "analogAvgValue"))['result']
 				name_labels[i].configure(background="green")
@@ -104,21 +133,22 @@ def UpdateAnalogValue():
 				analogValue = 0
 		except Exception as e:
 			print("exception in UpdateAnalogValue")
-			#print(e)
-			#print("device must be offline...? setting analogValue to 0")
+			print(e)
+			print("device must be offline...? setting analogValue to 0")
 			analogValue = 0
 
 		gen_powers[i].configure(text="Power Generating\n" + str(analogValue))
 
-		print("analogValue: " + str(analogValue))
+		#print("analogValue: " + str(analogValue))
 
 	# Setup a 1 second alarm callback to update the analog value
 	# that's reading the motor voltage in on the Photon
 	gen_powers[i].after(1000, UpdateAnalogValue)
 
 def UpdateDeviceStatus():
-	print("Updating device status value...")
+	#print("Updating device status value...")
 	global online_status
+	device_list = p.get_device_list()
 	for i in range(len(device_list)):
 		isOnline = device_list[i]['online']
 		dlastseen = device_list[i]['last_heard']
@@ -136,8 +166,6 @@ def UpdateDeviceStatus():
 		# Setup a 5 second alarm callback to update whether the
 		# device is online or not
 	name_labels[i].after(5000, UpdateDeviceStatus)
-
-#def update():
 
 
 draw_initial_grid()
