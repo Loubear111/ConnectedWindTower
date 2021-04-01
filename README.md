@@ -9,6 +9,7 @@ Packages used:
 - python-dateutil (https://pypi.org/project/python-dateutil/)
 - requests (https://pypi.org/project/requests/)
 - pexpect (https://pypi.org/project/pexpect/)
+- numpy (https://pypi.org/project/numpy/)
 
 These packages can all be installed with pip provided you have Python installed and setup, for example 
 
