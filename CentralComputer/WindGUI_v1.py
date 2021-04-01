@@ -19,7 +19,7 @@ device_list = None
 
 # Try to login to the particle cloud service
 try:
-	p = particle.Particle("elias252@umn.edu", "ParticlePass1")
+	p = particle.Particle("louisbarrett98@gmail.com", "Toast795")
 	device_list = p.get_device_list()
 except TypeError as e:
 	print(e)
@@ -99,17 +99,27 @@ def setAngle(i):
 	new_angle = angle_entries[i].get()
 	#check that a number was entered
 	if new_angle.isdecimal():
-		new_angle = int(new_angle)
+		new_angle = int(new_angle)%360
 		curr_angle = current_angles[i]
-		neg_new_angle = new_angle - 360
-		pos_magnitude = abs(new_angle - curr_angle)
-		neg_magnitude = abs(neg_new_angle - curr_angle)
-		# print statements below are for debugging
-		print("positive magnitude is: ", pos_magnitude)
-		print("negative magnitude is: ", neg_magnitude)
 
-		#Put function here to change direction in stepper motor
-		#ADD NEW FUNCTION (FOR LOUIS)
+		signed_diff = 0
+		raw_diff = (curr_angle - new_angle) if curr_angle > new_angle else (new_angle-curr_angle)
+		mod_diff = raw_diff % 360
+
+		if(mod_diff > 180):
+			signed_diff = 360 - mod_diff
+			if(new_angle>curr_angle):
+				signed_diff = signed_diff * -1
+		else:
+			signed_diff = mod_diff
+			if(curr_angle>new_angle):
+				signed_diff = signed_diff * -1
+
+		# This should move stepper with a signed number
+		# Negative signifies motor moving counter clockwise
+		# Positive signifies motor moving clockwise
+		print("Moving stepper: " + str(signed_diff))
+		p.call_function(dserial[i], "rotateStepper", str(signed_diff))
 
 	#update current angle in display and global variable
 	current_angle_display[i].configure(text="current angle\n" + str(new_angle))
