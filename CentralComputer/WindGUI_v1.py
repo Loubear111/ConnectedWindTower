@@ -51,8 +51,8 @@ top_frame = tk.Frame(master=window)
 top_frame.grid(row=0, column=0, sticky='ns')
 top_label = tk.Label(master=top_frame, text="Wind Farm Controller", font='Helvetica 18 bold')
 top_label.pack(side=tk.LEFT, fill=tk.Y, padx=15, ipadx=15, pady=15)
-jump_start_btn = tk.Button(master=top_frame, text="Jump Start System", height=2)
-jump_start_btn.pack(side=tk.LEFT, pady=10)
+#jump_start_btn = tk.Button(master=top_frame, text="Jump Start System", height=2)
+#jump_start_btn.pack(side=tk.LEFT, pady=10)
 
 
 #each photon has its own frame in tk
@@ -60,43 +60,48 @@ photon_frames = []
 
 def draw_initial_grid():
 	for i in range(len(device_list)):
-		frame = tk.Frame(master=window, highlightbackground="black", highlightthickness=1, borderwidth=5, height=20)
-		frame.grid(row=i+1, column=0, sticky='ns')
+		print(str(i))
+		photon_frames.append(tk.Frame(master=window, highlightbackground="black", highlightthickness=1, borderwidth=5, height=20))
+		photon_frames[i].grid(row=i+1, column=0, sticky='ns')
 
 		#name and online
 		if online_status[i] == 'online':
 			color = 'green'
 		else:
 			color = 'red'
-		name_label = tk.Label(master=frame, text=(photon_names[i] + '\n' + online_status[i]), background=color) 
+		name_label = tk.Label(master=photon_frames[i], text=(photon_names[i] + '\n' + online_status[i]), background=color) 
 		name_label.pack(side = tk.LEFT, fill=tk.Y, padx=3)
 		name_labels.append(name_label)
 
 		#current angle
-		current_angle = tk.Label(master=frame, text=("current angle\n0"))
+		current_angle = tk.Label(master=photon_frames[i], text=("current angle\n0"))
 		current_angle.pack(side = tk.LEFT, fill=tk.Y, padx=3)
 		current_angle_display.append(current_angle)
 
 		#generated power
-		gen_power = tk.Label(master=frame, text=("Power Generating\n0"))
+		gen_power = tk.Label(master=photon_frames[i], text=("Power Generating\n0"))
 		gen_power.pack(side = tk.LEFT, fill=tk.Y, padx=3)
 		gen_powers.append(gen_power)
 
 		#angle entry
-		label = tk.Label(master=frame, text="Angle")
+		label = tk.Label(master=photon_frames[i], text="Angle")
 		angle_var = tk.StringVar()
-		angle_entry = tk.Entry(master=frame, textvariable = angle_var, width=10)
+		angle_entry = tk.Entry(master=photon_frames[i], textvariable = angle_var, width=10)
 		angle_entry.insert(0, "0")
 		angle_entries.append(angle_var)
 		label.pack()
 		angle_entry.pack(side=tk.LEFT)
 
-		set_btn = tk.Button(master=frame, text="set", width=3, height=1, relief=tk.GROOVE, command= lambda: setAngle(i))
-		set_btn.pack(side=tk.LEFT, padx=3, ipadx=3)
-		set_btns.append(set_btn)
+		#set_btn = tk.Button(master=photon_frames[i], text="set", width=3, height=1, relief=tk.GROOVE, command= lambda: setAngle(i))
+		#set_btn.pack(side=tk.LEFT, padx=3, ipadx=3)
+		#set_btns.append(set_btn)
+		set_btns.append(tk.Button(master=photon_frames[i], text="set", width=3, height=1, relief=tk.GROOVE, command= lambda i=i: setAngle(i)))
+		set_btns[i].pack(side=tk.LEFT, padx=3, ipadx=3)
 
 def setAngle(i):
 	new_angle = angle_entries[i].get()
+	print("Setting angle for: " + str(i))
+	print("New angle: " + str(new_angle))
 	#check that a number was entered
 	if new_angle.isdecimal():
 		new_angle = int(new_angle)%360
@@ -131,6 +136,7 @@ def setAngle(i):
 
 
 def UpdateAnalogValue():
+	pass
 	for i in range(len(device_list)): 
 		try:
 			#print(i)
@@ -153,7 +159,7 @@ def UpdateAnalogValue():
 
 	# Setup a 1 second alarm callback to update the analog value
 	# that's reading the motor voltage in on the Photon
-	gen_powers[i].after(1000, UpdateAnalogValue)
+	gen_powers[i].after(3000, UpdateAnalogValue)
 
 def UpdateDeviceStatus():
 	#print("Updating device status value...")
