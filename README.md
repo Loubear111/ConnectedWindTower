@@ -1,5 +1,7 @@
 # Connected Wind Tower (WindGUI_v1.py)
 To run this file make sure you have all the required dependencies installed (below), then navigate to the directory containing this file and run the command ‘python3 WindGUI_v1.py’.
+
+**Note:** You must also change the username and password on LINE 22 of WindGUI_v1.py to your credentials for the Particle website/cloud.
 ## Python Version and Packages Used
 
 Python Version: **Python 3.9.1**
