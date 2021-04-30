@@ -1,4 +1,5 @@
-import particle
+import particle # This is the particle.py file that NEEDS to be
+				# in the same directory as this file.
 import json
 import tkinter as tk
 import numpy as np
@@ -16,6 +17,7 @@ angle_entries = []
 set_btns = []
 p = None
 device_list = None
+data_collect = True
 
 # Try to login to the particle cloud service
 try:
@@ -51,8 +53,8 @@ top_frame = tk.Frame(master=window)
 top_frame.grid(row=0, column=0, sticky='ns')
 top_label = tk.Label(master=top_frame, text="Wind Farm Controller", font='Helvetica 18 bold')
 top_label.pack(side=tk.LEFT, fill=tk.Y, padx=15, ipadx=15, pady=15)
-#jump_start_btn = tk.Button(master=top_frame, text="Jump Start System", height=2)
-#jump_start_btn.pack(side=tk.LEFT, pady=10)
+data_toggle_btn = tk.Button(master=top_frame, text="Toggle Data Collection", height=2, command= lambda: toggleDataCollect())
+data_toggle_btn.pack(side=tk.LEFT, padx=10, pady=10)
 
 
 #each photon has its own frame in tk
@@ -92,9 +94,7 @@ def draw_initial_grid():
 		label.pack()
 		angle_entry.pack(side=tk.LEFT)
 
-		#set_btn = tk.Button(master=photon_frames[i], text="set", width=3, height=1, relief=tk.GROOVE, command= lambda: setAngle(i))
-		#set_btn.pack(side=tk.LEFT, padx=3, ipadx=3)
-		#set_btns.append(set_btn)
+		#set angle button
 		set_btns.append(tk.Button(master=photon_frames[i], text="set", width=3, height=1, relief=tk.GROOVE, command= lambda i=i: setAngle(i)))
 		set_btns[i].pack(side=tk.LEFT, padx=3, ipadx=3)
 
@@ -133,54 +133,61 @@ def setAngle(i):
 	#set entry to 0
 	angle_entries[i].set("0")
 
-
+def toggleDataCollect():
+	global data_collect
+	data_collect = not(data_collect)
 
 def UpdateAnalogValue():
-	pass
+	# Update each device's analog value, if data collection is on
 	for i in range(len(device_list)): 
-		try:
-			#print(i)
-			#print("device status: " + online_status[i])
-			if(online_status[i] == "online"):
-				analogValue = (p.get_variable(dserial[i], "analogAvgValue"))['result']
-				name_labels[i].configure(background="green")
-			else:
-				name_labels[i].configure(background="red")
+		if(data_collect):
+			try:
+				#print(i)
+				#print("device status: " + online_status[i])
+				if(online_status[i] == "online"):
+					analogValue = (p.get_variable(dserial[i], "analogAvgValue"))['result']
+					name_labels[i].configure(background="green")
+				else:
+					name_labels[i].configure(background="red")
+					analogValue = 0
+			except Exception as e:
+				print("exception in UpdateAnalogValue")
+				print(e)
+				print("device must be offline...? setting analogValue to 0")
 				analogValue = 0
-		except Exception as e:
-			print("exception in UpdateAnalogValue")
-			print(e)
-			print("device must be offline...? setting analogValue to 0")
-			analogValue = 0
 
-		gen_powers[i].configure(text="Power Generating\n" + str(analogValue))
+			gen_powers[i].configure(text="Power Generating\n" + str(analogValue))
+		else:
+			name_labels[i].configure(background="yellow")
+			gen_powers[i].configure(text="Power Generating\n" + "N/A")
 
 		#print("analogValue: " + str(analogValue))
 
-	# Setup a 1 second alarm callback to update the analog value
+	# Setup a 3 second alarm callback to update the analog value
 	# that's reading the motor voltage in on the Photon
 	gen_powers[i].after(3000, UpdateAnalogValue)
 
 def UpdateDeviceStatus():
-	#print("Updating device status value...")
+	# Update each device's online status, if data collection is on
 	global online_status
-	device_list = p.get_device_list()
-	for i in range(len(device_list)):
-		isOnline = device_list[i]['online']
-		dlastseen = device_list[i]['last_heard']
-		dname = device_list[i]['name']
-		deviceID = device_list[i]['id']
+	if(data_collect):
+		device_list = p.get_device_list()
+		for i in range(len(device_list)):
+			isOnline = device_list[i]['online']
+			dlastseen = device_list[i]['last_heard']
+			dname = device_list[i]['name']
+			deviceID = device_list[i]['id']
 
-		if isOnline:
-			online_status[i] = "online"
-		else:
-			online_status[i] = "offline"
+			if isOnline:
+				online_status[i] = "online"
+			else:
+				online_status[i] = "offline"
 
-		name_labels[i].configure(text=(photon_names[i] + '\n' + online_status[i]))
-		#labelLastSeen.configure(text="Last seen: " + dlastseen)
+			name_labels[i].configure(text=(photon_names[i] + '\n' + online_status[i]))
+			#labelLastSeen.configure(text="Last seen: " + dlastseen)
 
-		# Setup a 5 second alarm callback to update whether the
-		# device is online or not
+	# Setup a 5 second alarm callback to update whether the
+	# device is online or not
 	name_labels[i].after(5000, UpdateDeviceStatus)
 
 
@@ -189,7 +196,3 @@ UpdateDeviceStatus()
 UpdateAnalogValue()
 
 window.mainloop()
-
-
-
-#toggleLEDButton = tk.Button(window, text="Toggle LED", command = lambda: ToggleLED(p, dserial))
