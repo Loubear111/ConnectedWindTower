@@ -21,7 +21,7 @@ data_collect = True
 
 # Try to login to the particle cloud service
 try:
-	p = particle.Particle("louisbarrett98@gmail.com", "Toast795")
+	p = particle.Particle("USERNAME@email.com", "PASSWORD")
 	device_list = p.get_device_list()
 except TypeError as e:
 	print(e)

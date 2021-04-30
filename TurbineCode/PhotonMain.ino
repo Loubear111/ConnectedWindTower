@@ -1,4 +1,5 @@
-#define STEP_SIZE_DEGREES 0.1125
+#define STEP_SIZE_DEGREES 0.1125    // If you are using a different stepper motor, this value most likely will need to change
+                                    // based upon the step size listed in the stepper motor device datasheet
 
 int stepper = D0; // pin attached to "STEP" pin on EasyDriver
 int direction = D1; // pin attached to "DIR" pin on EasyDriver, HIGH is clockwise, LOW is counter-clockwise
