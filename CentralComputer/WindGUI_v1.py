@@ -25,7 +25,7 @@ try:
 	'''
 	*** ENTER YOUR PARTICLE ACCOUNT DETAILS HERE ***
 	'''
-	p = particle.Particle("USERNAME@email.com", "PASSWORD")
+	p = particle.Particle("louisbarrett98@gmail.com", "Toast795")
 	device_list = p.get_device_list()
 except TypeError as e:
 	print(e)
@@ -58,7 +58,9 @@ top_frame.grid(row=0, column=0, sticky='ns')
 top_label = tk.Label(master=top_frame, text="Wind Farm Controller", font='Helvetica 18 bold')
 top_label.pack(side=tk.LEFT, fill=tk.Y, padx=15, ipadx=15, pady=15)
 data_toggle_btn = tk.Button(master=top_frame, text="Toggle Data Collection", height=2, command= lambda: toggleDataCollect())
-data_toggle_btn.pack(side=tk.LEFT, padx=10, pady=10)
+data_toggle_btn.pack(side=tk.LEFT, padx=0, pady=10)
+data_toggle_label = tk.Label(master=top_frame, text="On", font='Helvetica 14', background="green")
+data_toggle_label.pack(side=tk.LEFT, padx=5)
 
 
 #each photon has its own frame in tk
@@ -141,6 +143,11 @@ def toggleDataCollect():
 	global data_collect
 	data_collect = not(data_collect)
 
+	if(data_collect):
+		data_toggle_label.configure(text="On", background="green")
+	else:
+		data_toggle_label.configure(text="Off", background="yellow")
+
 def UpdateAnalogValue():
 	# Update each device's analog value, if data collection is on
 	for i in range(len(device_list)): 
@@ -174,21 +181,25 @@ def UpdateAnalogValue():
 def UpdateDeviceStatus():
 	# Update each device's online status, if data collection is on
 	global online_status
+	global device_list
+	global name_labels
+
 	if(data_collect):
 		device_list = p.get_device_list()
-		for i in range(len(device_list)):
-			isOnline = device_list[i]['online']
-			dlastseen = device_list[i]['last_heard']
-			dname = device_list[i]['name']
-			deviceID = device_list[i]['id']
 
-			if isOnline:
-				online_status[i] = "online"
-			else:
-				online_status[i] = "offline"
+	for i in range(len(device_list)):
+		isOnline = device_list[i]['online']
+		dlastseen = device_list[i]['last_heard']
+		dname = device_list[i]['name']
+		deviceID = device_list[i]['id']
 
-			name_labels[i].configure(text=(photon_names[i] + '\n' + online_status[i]))
-			#labelLastSeen.configure(text="Last seen: " + dlastseen)
+		if isOnline:
+			online_status[i] = "online"
+		else:
+			online_status[i] = "offline"
+
+		name_labels[i].configure(text=(photon_names[i] + '\n' + online_status[i]))
+		#labelLastSeen.configure(text="Last seen: " + dlastseen)
 
 	# Setup a 5 second alarm callback to update whether the
 	# device is online or not
