@@ -25,7 +25,7 @@ try:
 	'''
 	*** ENTER YOUR PARTICLE ACCOUNT DETAILS HERE ***
 	'''
-	p = particle.Particle("louisbarrett98@gmail.com", "Toast795")
+	p = particle.Particle("USERNAME@email.com", "PASSWORD")
 	device_list = p.get_device_list()
 except TypeError as e:
 	print(e)
